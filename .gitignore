@@ -1,0 +1,11 @@
+# Database & logs — local only
+*.db
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# macOS
+.DS_Store
