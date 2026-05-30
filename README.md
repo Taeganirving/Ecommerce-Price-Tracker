@@ -1,6 +1,6 @@
-# 🏠 Real Estate Market Data Pipeline
+# 💻 E-Commerce Price Tracker
 
-An end-to-end data engineering pipeline that scrapes, cleans, stores, and analyzes market listing data on a daily automated schedule.
+An end-to-end data engineering pipeline that scrapes, cleans, stores, and analyzes laptop pricing data from an e-commerce sandbox site on a daily automated schedule.
 
 Built with Python, Polars, SQLite, and SQL — designed to track price trends and surface deals over time.
 
@@ -26,7 +26,7 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 │             │     │                  │     │             │     │              │
 │  requests   │     │  Polars cleans   │     │  SQLite     │     │  SQL queries │
 │  + BS4 pull │     │  price strings,  │     │  upsert     │     │  find deals, │
-│  raw HTML   │     │  casts types     │     │  on listing │     │  outliers,   │
+│  raw HTML   │     │  casts types     │     │  on laptop  │     │  outliers,   │
 │             │     │                  │     │  _id key    │     │  trends      │
 └─────────────┘     └──────────────────┘     └─────────────┘     └──────────────┘
        ▲
@@ -39,12 +39,13 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 ## 📁 Project Structure
 
 ```
-Real Estate Pipeline/
+ecommerce-price-tracker/
 ├── src/
-│   ├── scraper.py          # Scrapes listings and loads into SQLite
-│   └── init_db.py          # Initializes the database schema
+│   ├── scraper.py            # Scrapes listings and loads into SQLite
+│   └── init_db.py            # Initializes the database schema
 ├── sql/
-│   └── analysis_queries.sql  # Market analysis SQL queries
+│   ├── analysis_queries.sql  # Market analysis SQL queries
+│   └── sandbox.sql           # Exploratory query scratch pad
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -56,8 +57,8 @@ Real Estate Pipeline/
 
 **1. Clone the repo**
 ```bash
-git clone https://github.com/Taeganirving/Real-Estate-Pipeline
-cd real-estate-pipeline
+git clone https://github.com/Taeganirving/ecommerce-price-tracker
+cd ecommerce-price-tracker
 ```
 
 **2. Install dependencies**
@@ -70,11 +71,11 @@ pip install -r requirements.txt
 python3 src/scraper.py
 ```
 
-This will create `real_estate.db` in the project root and upsert all scraped listings.
+This will create `laptops.db` in the project root and upsert all scraped listings.
 
 **4. Query the data**
 ```bash
-sqlite3 real_estate.db
+sqlite3 laptops.db
 ```
 ```sql
 .mode column
@@ -118,7 +119,7 @@ Luxury      ($800+)      68             1225.12
 
 **Best Value Listings** *(priced below 70% of average)*
 ```
-listing_id  title              price   discount_vs_avg
+laptop_id   title              price   discount_vs_avg
 ----------  -----------------  ------  ---------------
 item_0      Asus VivoBook      295.99  613.40
 item_1      Prestigio Smart    299.00  610.39
@@ -127,7 +128,7 @@ item_3      Aspire E1-510      306.99  602.40
 
 **Outlier Listings** *(priced above 150% of average)*
 ```
-listing_id  title              price    ratio_to_avg
+laptop_id   title              price    ratio_to_avg
 ----------  -----------------  -------  ------------
 item_116    Asus ROG Strix     1799.0   1.98
 item_114    Asus ROG Strix     1769.0   1.95
@@ -155,7 +156,7 @@ item_112    Lenovo Legion      1399.0   1.54
 Polars uses a lazy evaluation model and is significantly faster on larger datasets. Since this pipeline is designed to scale, Polars was chosen from the start to avoid a painful migration later.
 
 **Why `INSERT OR REPLACE` instead of append?**
-Appending on each run would duplicate all 117 rows daily. Upserting on `listing_id` means the table always reflects the latest state — no duplicates, no crashes.
+Appending on each run would duplicate all 117 rows daily. Upserting on `laptop_id` means the table always reflects the latest state — no duplicates, no crashes.
 
 **Why SQLite?**
 Zero infrastructure overhead. The pipeline runs locally on a schedule — SQLite is the right tool for a single-node analytical workload. Easy to swap for PostgreSQL later by changing the connection URI.
