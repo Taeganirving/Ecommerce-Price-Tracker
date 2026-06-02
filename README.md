@@ -1,4 +1,4 @@
-# 💻 E-Commerce Price Tracker
+# E-Commerce Price Tracker
 
 An end-to-end data engineering pipeline that scrapes, cleans, stores, and analyzes laptop pricing data from an e-commerce sandbox site on a daily automated schedule.
 
@@ -6,7 +6,7 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 
 ---
 
-## 📦 Tech Stack
+## Tech Stack
 
 | Layer | Tool |
 |---|---|
@@ -18,7 +18,7 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 
 ---
 
-## 🏗️ Pipeline Architecture
+## Pipeline Architecture
 
 ```
 ┌─────────────┐     ┌──────────────────┐     ┌─────────────┐     ┌──────────────┐
@@ -36,7 +36,7 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 ecommerce-price-tracker/
@@ -53,7 +53,7 @@ ecommerce-price-tracker/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 **1. Clone the repo**
 ```bash
@@ -85,7 +85,7 @@ sqlite3 laptops.db
 
 ---
 
-## ⚙️ Automated Scheduling
+## Automated Scheduling
 
 The pipeline runs daily at 9:00 AM via cron, continuously building up historical data:
 
@@ -97,7 +97,7 @@ Each run upserts listings using `INSERT OR REPLACE`, so re-runs never duplicate 
 
 ---
 
-## 📊 Sample Query Output
+## Sample Query Output
 
 **Market Snapshot**
 ```
@@ -137,7 +137,7 @@ item_112    Lenovo Legion      1399.0   1.54
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [x] Phase 1 — Web scraper with BeautifulSoup
 - [x] Phase 2 — Polars transformation pipeline
@@ -150,7 +150,7 @@ item_112    Lenovo Legion      1399.0   1.54
 
 ---
 
-## 💡 Key Design Decisions
+## Key Design Decisions
 
 **Why Polars over Pandas?**
 Polars uses a lazy evaluation model and is significantly faster on larger datasets. Since this pipeline is designed to scale, Polars was chosen from the start to avoid a painful migration later.
