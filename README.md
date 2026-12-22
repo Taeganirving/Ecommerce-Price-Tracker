@@ -1,8 +1,8 @@
 # E-Commerce Price Tracker
 
-An end-to-end data engineering pipeline that scrapes, cleans, stores, and analyzes laptop pricing data from an e-commerce sandbox site on a daily automated schedule.
+An end-to-end data engineering pipeline that scrapes, cleans, stores, and analyzes laptop pricing data from an e-commerce sandbox site.
 
-Built with Python, Polars, SQLite, and SQL — designed to track price trends and surface deals over time.
+Built with Python, Polars, SQLite, and SQL — the SQL queries summarize the latest snapshot and highlight deals relative to the current average price.
 
 ---
 
@@ -13,7 +13,7 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 | Scraping | `requests`, `BeautifulSoup4` |
 | Transformation | `Polars` |
 | Storage | `SQLite` |
-| Scheduling | `cron` |
+| Scheduling (optional) | `cron` |
 | Analysis | `SQL` |
 
 ---
@@ -24,14 +24,11 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 ┌─────────────┐     ┌──────────────────┐     ┌─────────────┐     ┌──────────────┐
 │   SCRAPE    │────▶│    TRANSFORM     │────▶│    LOAD     │────▶│   ANALYZE    │
 │             │     │                  │     │             │     │              │
-│  requests   │     │  Polars cleans   │     │  SQLite     │     │  SQL queries │
-│  + BS4 pull │     │  price strings,  │     │  upsert     │     │  find deals, │
-│  raw HTML   │     │  casts types     │     │  on laptop  │     │  outliers,   │
-│             │     │                  │     │  _id key    │     │  trends      │
+│  requests   │     │  Polars cleans   │     │  SQLite     │     │ Snapshot     │
+│  + BS4 pull │     │  price strings,  │     │  upsert     │     │ stats and    │
+│  raw HTML   │     │  casts types     │     │  by         │     │ deals vs.    │
+│             │     │                  │     │ listing_id  │     │ current avg. │
 └─────────────┘     └──────────────────┘     └─────────────┘     └──────────────┘
-       ▲
-       │
-  cron @ 9AM daily
 ```
 
 ---
@@ -39,13 +36,13 @@ Built with Python, Polars, SQLite, and SQL — designed to track price trends an
 ## Project Structure
 
 ```
-ecommerce-price-tracker/
+Ecommerce-Price-Tracker/
 ├── src/
 │   ├── scraper.py            # Scrapes listings and loads into SQLite
 │   └── init_db.py            # Initializes the database schema
 ├── sql/
-│   ├── analysis_queries.sql  # Market analysis SQL queries
-│   └── sandbox.sql           # Exploratory query scratch pad
+│   ├── analysis_queries.sql  # Currently empty
+│   └── price_history.sql     # Current snapshot queries despite the filename
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -57,8 +54,8 @@ ecommerce-price-tracker/
 
 **1. Clone the repo**
 ```bash
-git clone https://github.com/Taeganirving/ecommerce-price-tracker
-cd ecommerce-price-tracker
+git clone https://github.com/Taeganirving/Ecommerce-Price-Tracker.git
+cd Ecommerce-Price-Tracker
 ```
 
 **2. Install dependencies**
@@ -71,29 +68,33 @@ pip install -r requirements.txt
 python3 src/scraper.py
 ```
 
-This will create `laptops.db` in the project root and upsert all scraped listings.
+The scraper creates `real_estate.db` in the project root and upserts listings into `property_listings` by `listing_id`. The current code still uses the legacy names `real_estate.db` and `property_listings`.
+
+Only the latest snapshot per listing is stored. Each run overwrites the previous `price` and `scraped_at` for each matching `listing_id`. Phase 6 price history is not implemented yet, so you cannot analyze trends or price drops over time.
 
 **4. Query the data**
 ```bash
-sqlite3 laptops.db
+sqlite3 real_estate.db
 ```
 ```sql
 .mode column
 .headers on
-.read sql/analysis_queries.sql
+.read sql/price_history.sql
 ```
+
+The six snapshot queries are in `sql/price_history.sql`. `sql/analysis_queries.sql` is currently empty.
 
 ---
 
-## Automated Scheduling
+## Optional Scheduling
 
-The pipeline runs daily at 9:00 AM via cron, continuously building up historical data:
+For example, this cron entry runs the scraper daily at 9:00 AM after switching to the project root.
 
 ```
-0 9 * * * /usr/local/bin/python3 "/path/to/src/scraper.py" >> "/path/to/cron.log" 2>&1
+0 9 * * * cd "/path/to/Ecommerce-Price-Tracker" && /usr/local/bin/python3 src/scraper.py >> "/path/to/cron.log" 2>&1
 ```
 
-Each run upserts listings using `INSERT OR REPLACE`, so re-runs never duplicate data — only `scraped_at` updates to reflect the latest fetch time.
+Repeated runs refresh the latest snapshot without building price history.
 
 ---
 
@@ -119,7 +120,7 @@ Luxury      ($800+)      68             1225.12
 
 **Best Value Listings** *(priced below 70% of average)*
 ```
-laptop_id   title              price   discount_vs_avg
+listing_id  title              price   discount_vs_avg
 ----------  -----------------  ------  ---------------
 item_0      Asus VivoBook      295.99  613.40
 item_1      Prestigio Smart    299.00  610.39
@@ -128,7 +129,7 @@ item_3      Aspire E1-510      306.99  602.40
 
 **Outlier Listings** *(priced above 150% of average)*
 ```
-laptop_id   title              price    ratio_to_avg
+listing_id  title              price    ratio_to_avg
 ----------  -----------------  -------  ------------
 item_116    Asus ROG Strix     1799.0   1.98
 item_114    Asus ROG Strix     1769.0   1.95
@@ -142,9 +143,9 @@ item_112    Lenovo Legion      1399.0   1.54
 - [x] Phase 1 — Web scraper with BeautifulSoup
 - [x] Phase 2 — Polars transformation pipeline
 - [x] Phase 3 — SQLite storage with upsert logic
-- [x] Phase 4 — Automated daily cron scheduling
+- [x] Phase 4 — Optional cron scheduling example
 - [x] Phase 5 — SQL market analysis queries
-- [ ] Phase 6 — Price history table to track changes over time
+- [ ] Phase 6 — Price history table (not implemented yet)
 - [ ] Phase 7 — Visualization dashboard (Matplotlib / Streamlit)
 - [ ] Phase 8 — Alert system for significant price drops
 
@@ -156,7 +157,7 @@ item_112    Lenovo Legion      1399.0   1.54
 Polars uses a lazy evaluation model and is significantly faster on larger datasets. Since this pipeline is designed to scale, Polars was chosen from the start to avoid a painful migration later.
 
 **Why `INSERT OR REPLACE` instead of append?**
-Appending on each run would duplicate all 117 rows daily. Upserting on `laptop_id` means the table always reflects the latest state — no duplicates, no crashes.
+Using `INSERT OR REPLACE` keeps one row per `listing_id` in `property_listings`.
 
 **Why SQLite?**
-Zero infrastructure overhead. The pipeline runs locally on a schedule — SQLite is the right tool for a single-node analytical workload. Easy to swap for PostgreSQL later by changing the connection URI.
+SQLite stores the snapshot in a local file and requires no separate database server.

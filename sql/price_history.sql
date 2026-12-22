@@ -1,7 +1,7 @@
-cat > "/Users/taeganirving/Desktop/Real Estate Pipeline/sql/analysis_queries.sql" << 'EOF'
 -- ================================================
--- Real Estate Pipeline — Market Analysis Queries
+-- E-Commerce Price Tracker — Market Analysis Queries
 -- ================================================
+-- This file currently holds snapshot analysis queries. Phase 6 price history is not implemented yet.
 
 -- 1. FULL INVENTORY: All listings sorted cheapest to most expensive
 SELECT
@@ -65,4 +65,3 @@ SELECT
     MIN(scraped_at) AS first_scraped,
     COUNT(*)        AS total_listings
 FROM property_listings;
-EOF
