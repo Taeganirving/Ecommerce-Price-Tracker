@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif">
+<title>Weekly laptop prices  /  USD</title>
+<rect width="760" height="420" fill="#f7fafc"/>
+<text x="32" y="43" fill="#173451" font-size="24">Weekly laptop prices  /  USD</text>
+<text x="25" y="335.0" fill="#173451" font-size="16">$0</text>
+<path d="M90 330.0H600" stroke="#cedde6"/>
+<text x="25" y="275.0" fill="#173451" font-size="16">$300</text>
+<path d="M90 270.0H600" stroke="#cedde6"/>
+<text x="25" y="215.0" fill="#173451" font-size="16">$600</text>
+<path d="M90 210.0H600" stroke="#cedde6"/>
+<text x="25" y="155.0" fill="#173451" font-size="16">$900</text>
+<path d="M90 150.0H600" stroke="#cedde6"/>
+<text x="25" y="95.0" fill="#173451" font-size="16">$1200</text>
+<path d="M90 90.0H600" stroke="#cedde6"/>
+<text x="90" y="360" fill="#173451" font-size="14">2026-06-01</text>
+<text x="250" y="360" fill="#173451" font-size="14">2026-06-08</text>
+<text x="410" y="360" fill="#173451" font-size="14">2026-06-15</text>
+<text x="570" y="360" fill="#173451" font-size="14">2026-06-22</text>
+<polyline points="120,270.0 280,274.0 440,274.0 600,280.0" fill="none" stroke="#116c67" stroke-width="3"/>
+<circle cx="120" cy="270.0" r="5" fill="#116c67"/>
+<circle cx="280" cy="274.0" r="5" fill="#116c67"/>
+<circle cx="440" cy="274.0" r="5" fill="#116c67"/>
+<circle cx="600" cy="280.0" r="5" fill="#116c67"/>
+<text x="617" y="285.0" fill="#116c67" font-size="14">Ash  $250</text>
+<polyline points="120,242.0 280,240.0 440,246.0 600,252.0" fill="none" stroke="#a33e21" stroke-width="3"/>
+<circle cx="120" cy="242.0" r="5" fill="#a33e21"/>
+<circle cx="280" cy="240.0" r="5" fill="#a33e21"/>
+<circle cx="440" cy="246.0" r="5" fill="#a33e21"/>
+<circle cx="600" cy="252.0" r="5" fill="#a33e21"/>
+<text x="617" y="257.0" fill="#a33e21" font-size="14">Birch  $390</text>
+<polyline points="120,234.0 280,234.0 440,236.0 600,236.0" fill="none" stroke="#5446a7" stroke-width="3"/>
+<circle cx="120" cy="234.0" r="5" fill="#5446a7"/>
+<circle cx="280" cy="234.0" r="5" fill="#5446a7"/>
+<circle cx="440" cy="236.0" r="5" fill="#5446a7"/>
+<circle cx="600" cy="236.0" r="5" fill="#5446a7"/>
+<text x="617" y="236.0" fill="#5446a7" font-size="14">Cedar  $470</text>
+<polyline points="120,178.0 280,182.0 440,190.0 600,210.0" fill="none" stroke="#006ba6" stroke-width="3"/>
+<circle cx="120" cy="178.0" r="5" fill="#006ba6"/>
+<circle cx="280" cy="182.0" r="5" fill="#006ba6"/>
+<circle cx="440" cy="190.0" r="5" fill="#006ba6"/>
+<circle cx="600" cy="210.0" r="5" fill="#006ba6"/>
+<text x="617" y="215.0" fill="#006ba6" font-size="14">Elm  $600</text>
+<polyline points="120,172.0 280,170.0 440,166.0 600,160.0" fill="none" stroke="#966100" stroke-width="3"/>
+<circle cx="120" cy="172.0" r="5" fill="#966100"/>
+<circle cx="280" cy="170.0" r="5" fill="#966100"/>
+<circle cx="440" cy="166.0" r="5" fill="#966100"/>
+<circle cx="600" cy="160.0" r="5" fill="#966100"/>
+<text x="617" y="165.0" fill="#966100" font-size="14">Fir  $850</text>
+<polyline points="120,90.0 280,100.0 440,110.0 600,150.0" fill="none" stroke="#903575" stroke-width="3"/>
+<circle cx="120" cy="90.0" r="5" fill="#903575"/>
+<circle cx="280" cy="100.0" r="5" fill="#903575"/>
+<circle cx="440" cy="110.0" r="5" fill="#903575"/>
+<circle cx="600" cy="150.0" r="5" fill="#903575"/>
+<text x="617" y="144.0" fill="#903575" font-size="14">Oak  $900</text>
+<text x="32" y="397" fill="#526479" font-size="14">synthetic sample data</text>
+</svg>

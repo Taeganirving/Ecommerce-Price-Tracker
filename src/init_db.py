@@ -1,24 +1,20 @@
-import sqlite3
+"""Create the tracker tables and index."""
+import argparse
+from pathlib import Path
 
-# This tells Python to create a real SQL database file in my project folder
-conn = sqlite3.connect("real_estate.db")
-cursor = conn.cursor()
+if __package__:
+    from .scraper import DEFAULT_DB, init_db
+else:
+    from scraper import DEFAULT_DB, init_db
 
-print("Creating database and tables...")
 
-# SQL query to build the table structure
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS property_listings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    listing_id TEXT UNIQUE,
-    title TEXT,
-    price INTEGER,
-    scraped_at TIMESTAMP
-);
-""")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB)
+    args = parser.parse_args(argv)
+    init_db(args.db)
+    print(f"Database ready at {args.db}")
 
-# Save the changes 
-conn.commit()
-conn.close()
 
-print("✅ Database 'real_estate.db' initialized successfully!")
+if __name__ == "__main__":
+    main()

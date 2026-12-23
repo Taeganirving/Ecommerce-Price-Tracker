@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif">
+<title>Listings by price tier  /  2026-06-22</title>
+<rect width="760" height="420" fill="#f7fafc"/>
+<text x="32" y="43" fill="#173451" font-size="24">Listings by price tier  /  2026-06-22</text>
+<text x="32" y="110" fill="#173451" font-size="16">Budget</text>
+<rect x="155" y="85" width="220.0" height="38" rx="6" fill="#116c67"/>
+<text x="390.0" y="110" fill="#173451" font-size="16">1</text>
+<text x="32" y="182" fill="#173451" font-size="16">Mid-range</text>
+<rect x="155" y="157" width="440.0" height="38" rx="6" fill="#116c67"/>
+<text x="610.0" y="182" fill="#173451" font-size="16">2</text>
+<text x="32" y="254" fill="#173451" font-size="16">Premium</text>
+<rect x="155" y="229" width="220.0" height="38" rx="6" fill="#116c67"/>
+<text x="390.0" y="254" fill="#173451" font-size="16">1</text>
+<text x="32" y="326" fill="#173451" font-size="16">Luxury</text>
+<rect x="155" y="301" width="440.0" height="38" rx="6" fill="#116c67"/>
+<text x="610.0" y="326" fill="#173451" font-size="16">2</text>
+<text x="32" y="397" fill="#526479" font-size="14">synthetic sample data</text>
+</svg>

@@ -1,163 +1,98 @@
-# E-Commerce Price Tracker
+# Ecommerce Price Tracker
 
-An end-to-end data engineering pipeline that scrapes, cleans, stores, and analyzes laptop pricing data from an e-commerce sandbox site.
+Track laptop prices on one [Web Scraper practice page](https://webscraper.io/test-sites/e-commerce/allinone/computers/laptops). Python extracts product cards, validates prices and updates SQLite. SQL compares the latest price with earlier observations. Phase 6 price history is complete.
 
-Built with Python, Polars, SQLite, and SQL — the SQL queries summarize the latest snapshot and highlight deals relative to the current average price.
+## Offline demo
 
----
+From the repository root (`Ecommerce-Price-Tracker`), use Python 3.11+ and SQLite with window functions. These commands use only Python's standard library and the bundled synthetic files. The fixture database stays separate from live observations.
 
-## Tech Stack
-
-| Layer | Tool |
-|---|---|
-| Scraping | `requests`, `BeautifulSoup4` |
-| Transformation | `Polars` |
-| Storage | `SQLite` |
-| Scheduling (optional) | `cron` |
-| Analysis | `SQL` |
-
----
-
-## Pipeline Architecture
-
-```
-┌─────────────┐     ┌──────────────────┐     ┌─────────────┐     ┌──────────────┐
-│   SCRAPE    │────▶│    TRANSFORM     │────▶│    LOAD     │────▶│   ANALYZE    │
-│             │     │                  │     │             │     │              │
-│  requests   │     │  Polars cleans   │     │  SQLite     │     │ Snapshot     │
-│  + BS4 pull │     │  price strings,  │     │  upsert     │     │ stats and    │
-│  raw HTML   │     │  casts types     │     │  by         │     │ deals vs.    │
-│             │     │                  │     │ listing_id  │     │ current avg. │
-└─────────────┘     └──────────────────┘     └─────────────┘     └──────────────┘
+```sh
+python3 src/scraper.py --html-file tests/fixtures/laptops.html --db data/demo.db
+python3 src/make_charts.py
+sqlite3 -header -column data/demo.db
 ```
 
----
+At the SQLite prompt run the following commands.
 
-## Project Structure
-
-```
-Ecommerce-Price-Tracker/
-├── src/
-│   ├── scraper.py            # Scrapes listings and loads into SQLite
-│   └── init_db.py            # Initializes the database schema
-├── sql/
-│   ├── analysis_queries.sql  # Currently empty
-│   └── price_history.sql     # Current snapshot queries despite the filename
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
----
-
-## Getting Started
-
-**1. Clone the repo**
-```bash
-git clone https://github.com/Taeganirving/Ecommerce-Price-Tracker.git
-cd Ecommerce-Price-Tracker
-```
-
-**2. Install dependencies**
-```bash
-pip install -r requirements.txt
-```
-
-**3. Run the scraper**
-```bash
-python3 src/scraper.py
-```
-
-The scraper creates `real_estate.db` in the project root and upserts listings into `property_listings` by `listing_id`. The current code still uses the legacy names `real_estate.db` and `property_listings`.
-
-Only the latest snapshot per listing is stored. Each run overwrites the previous `price` and `scraped_at` for each matching `listing_id`. Phase 6 price history is not implemented yet, so you cannot analyze trends or price drops over time.
-
-**4. Query the data**
-```bash
-sqlite3 real_estate.db
-```
-```sql
-.mode column
-.headers on
+```text
+.read sql/analysis_queries.sql
 .read sql/price_history.sql
+.quit
 ```
 
-The six snapshot queries are in `sql/price_history.sql`. `sql/analysis_queries.sql` is currently empty.
+The HTML fixture yields three listings and three skipped cards. Repeating the import refreshes all three with zero new history rows. A single price per listing leaves the drop report empty. The chart script independently replays 24 synthetic CSV observations in date order through the same loader in a temporary database.
 
----
+## Synthetic results
 
-## Optional Scheduling
+Six fictional laptops, four weekly dates from June 1 to June 22, 2026. Source file [sample_price_history.csv](samples/sample_price_history.csv) uses example.invalid URLs. No scraped dataset is included.
 
-For example, this cron entry runs the scraper daily at 9:00 AM after switching to the project root.
+![Weekly synthetic prices for six laptops. Oak falls from $1,200 to $900 while Fir rises to $850.](docs/assets/price-history.svg)
 
-```
-0 9 * * * cd "/path/to/Ecommerce-Price-Tracker" && /usr/local/bin/python3 src/scraper.py >> "/path/to/cron.log" 2>&1
-```
+![Synthetic June 22 inventory with one budget, two mid-range, one premium and two luxury laptops.](docs/assets/price-tiers.svg)
 
-Repeated runs refresh the latest snapshot without building price history.
+Output from `python3 src/make_charts.py` follows. Drops compare the last two recorded prices, which can span several visits.
 
----
+```text
+Synthetic sample data | 2026-06-01 to 2026-06-22 | USD
+price_tier | listing_count | avg_price_in_tier
+Budget | 1 | 250.0
+Mid-range | 2 | 430.0
+Premium | 1 | 600.0
+Luxury | 2 | 875.0
 
-## Sample Query Output
-
-**Market Snapshot**
-```
-total_listings  avg_price  min_price  max_price
---------------  ---------  ---------  ---------
-117             909.39     295.99     1799.0
-```
-
-**Price Tier Distribution**
-```
-price_tier               listing_count  avg_price_in_tier
------------------------  -------------  -----------------
-Budget      (< $300)     3              298.0
-Mid-Range   ($300–$500)  35             427.69
-Premium     ($500–$800)  11             657.08
-Luxury      ($800+)      68             1225.12
-```
-> 58% of inventory is in the Luxury tier — the market is heavily skewed toward high-end listings.
-
-**Best Value Listings** *(priced below 70% of average)*
-```
-listing_id  title              price   discount_vs_avg
-----------  -----------------  ------  ---------------
-item_0      Asus VivoBook      295.99  613.40
-item_1      Prestigio Smart    299.00  610.39
-item_3      Aspire E1-510      306.99  602.40
+listing_id | previous | latest | drop_usd | drop_pct
+oak | 1100.0 | 900.0 | 200.0 | 18.18
+elm | 700.0 | 600.0 | 100.0 | 14.29
+ash | 280.0 | 250.0 | 30.0 | 10.71
+birch | 420.0 | 390.0 | 30.0 | 7.14
+cedar | 480.0 | 470.0 | 10.0 | 2.08
 ```
 
-**Outlier Listings** *(priced above 150% of average)*
-```
-listing_id  title              price    ratio_to_avg
-----------  -----------------  -------  ------------
-item_116    Asus ROG Strix     1799.0   1.98
-item_114    Asus ROG Strix     1769.0   1.95
-item_112    Lenovo Legion      1399.0   1.54
+## Setup and tests
+
+Use a virtual environment on macOS or Linux. Installation requires package access. The development requirements include the runtime dependencies.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m pip install -r requirements-dev.txt
+python3 -m unittest discover -s tests -v
+pytest -q
 ```
 
----
+Tests run offline with fake HTTP responses. The fetch test needs Requests. The Polars test skips if unavailable. GitHub Actions runs pytest on pushes and pull requests with Python 3.11 and 3.12.
+
+## Sandbox use and ethics
+
+The default URL targets only the educational sandbox. Check robots.txt, terms of service, API availability and permission before using any new source. Keep requests infrequent. Use no login automation, CAPTCHA or anti-bot bypass, or proxies. No secrets are needed. Requests identifies the project with the EcommercePriceTracker/1.0 User-Agent and repository link. The default timeout is 10 seconds. Connection errors, timeouts and HTTP 5xx responses allow two retries after one and two seconds. There is no scheduled scraping.
+
+```sh
+python3 src/init_db.py
+python3 src/scraper.py --timeout 10
+sqlite3 -header -column data/laptops.db
+```
+
+The scraper command above makes a live request. Use the same two SQLite `.read` commands as in the demo. Both scripts accept `--db PATH` and default to `data/laptops.db` relative to the repository root. Initialization is optional because loads create the schema. Use `--url URL` to set the page or, with `--html-file PATH`, the base for relative links. File mode never fetches. Fetch failure or zero valid listings returns a nonzero exit code.
+
+## Data model and limits
+
+| Table | Columns |
+| --- | --- |
+| listings | listing_id (primary key), title, source_url, price, first_seen_at, last_seen_at |
+| price_history | id (primary key), listing_id (foreign key to listings), price, scraped_at, source_url |
+
+Each listing has one or more history rows indexed by listing_id and scraped_at. The loader expects chronological input. One transaction upserts current state and appends history on first sight or a price change. Title-only edits count as unchanged. The CLI records UTC timestamps. History averages weight recorded changes equally and cannot measure visit frequency.
+
+- BeautifulSoup or the standard HTML parser reads one page without pagination. Missing titles and invalid or nonpositive prices count as skipped. Ranges use the first amount. The loader stores USD prices as SQLite REAL values.
+- Absolute links supply the case-folded final path segment as ID. Without a product path, the first 16 hex characters of SHA-256 over the normalized title, a pipe and the source URL supply the ID. Title normalization folds case and collapses whitespace. Distinct slugs separate identical titles. Reused slugs can collide across sources. Use a separate database per source.
+- Python validates rows. If available, Polars eagerly groups by ID and keeps the last row. Python handles deduplication otherwise.
+- Snapshot SQL reports inventory, summary, tiers (cutoffs $300, $500 and $800), outliers above 150% of average, possible bargains below 70% and freshness. Price alone cannot establish quality. History SQL uses LAG for previous prices, reports drops, first-to-latest changes and per-listing statistics, and flags listings unseen for over seven days.
 
 ## Roadmap
 
-- [x] Phase 1 — Web scraper with BeautifulSoup
-- [x] Phase 2 — Polars transformation pipeline
-- [x] Phase 3 — SQLite storage with upsert logic
-- [x] Phase 4 — Optional cron scheduling example
-- [x] Phase 5 — SQL market analysis queries
-- [ ] Phase 6 — Price history table (not implemented yet)
-- [ ] Phase 7 — Visualization dashboard (Matplotlib / Streamlit)
-- [ ] Phase 8 — Alert system for significant price drops
+- [x] Phase 6 — Change-only price history and SQL reports
+- [ ] Phase 7 — Dashboard
+- [ ] Phase 8 — Alerts
 
----
-
-## Key Design Decisions
-
-**Why Polars over Pandas?**
-Polars uses a lazy evaluation model and is significantly faster on larger datasets. Since this pipeline is designed to scale, Polars was chosen from the start to avoid a painful migration later.
-
-**Why `INSERT OR REPLACE` instead of append?**
-Using `INSERT OR REPLACE` keeps one row per `listing_id` in `property_listings`.
-
-**Why SQLite?**
-SQLite stores the snapshot in a local file and requires no separate database server.
+[MIT License](LICENSE) · Copyright (c) 2026 Taegan Irving

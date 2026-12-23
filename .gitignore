@@ -9,3 +9,12 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+.venv/
+*.sqlite*
+*.db-*
+data/
+output/
+.env.*
+!.env.example
+.pytest_cache/
